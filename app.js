@@ -21,13 +21,13 @@ function render(){
  const key=m?$('month').value:$('year').value;
  shown=all.filter(e=>e.date.startsWith(key)).sort((a,b)=>b.date.localeCompare(a.date));
  const sum=a=>a.reduce((s,e)=>s+(e.type==='recd'?0:e.amt),0),got=a=>a.reduce((s,e)=>s+(e.type==='recd'?e.amt:0),0),trips=shown.filter(e=>e.type==='trip');
- $('label').textContent='Spent in '+key;$('total').textContent=rs(sum(shown));
- $('split').textContent=`Purchases ${rs(sum(shown)-sum(trips))}, travel ${rs(sum(trips))} (${trips.reduce((s,e)=>s+(e.km||0),0)} km)`;
+ const net=sum(shown)-got(shown);$('label').textContent=(net<0?'Received more than spent in ':'Balance (spent minus received) in ')+key;$('total').textContent=rs(Math.abs(net));
+ $('split').textContent=`Spent ${rs(sum(shown))}. Purchases ${rs(sum(shown)-sum(trips))}, travel ${rs(sum(trips))} (${trips.reduce((s,e)=>s+(e.km||0),0)} km)`;
  $('due').textContent=`Received in period ${rs(got(shown))}. Company owes you (all time): ${rs(sum(all)-got(all))}`;
  let c='';if(!m){const t=[...Array(12)].map((_,i)=>sum(shown.filter(e=>+e.date.slice(5,7)===i+1))),max=Math.max(1,...t);
   c=t.map((v,i)=>`<p style="margin:8px 0">${new Date(2000,i).toLocaleString('en',{month:'short'})} ${rs(v)}<span class="bar" style="display:block;width:${v/max*100}%"></span></p>`).join('')}
  $('chart').innerHTML=c;
- $('list').innerHTML=shown.map(e=>`<div class="item"><div>${esc(e.what)}<small>${e.date}, ${esc(e.pay)}${e.km?', '+e.km+' km':''}${e.type==='recd'?', received':''}</small></div><div><b>${rs(e.amt)}</b><br><button class="sm" data-e="${e.id}">Edit</button> <button class="sm" data-d="${e.id}">Delete</button></div></div>`).join('')||'<p>No entries for this period. Add one above with its purchase date.</p>';
+ $('list').innerHTML=shown.map(e=>`<div class="item"><div>${esc(e.what)}<small>${e.date}, ${esc(e.pay)}${e.km?', '+e.km+' km':''}${e.type==='recd'?', received':''}</small></div><div><b>${e.type==='recd'?'−':''}${rs(e.amt)}</b><br><button class="sm" data-e="${e.id}">Edit</button> <button class="sm" data-d="${e.id}">Delete</button></div></div>`).join('')||'<p>No entries for this period. Add one above with its purchase date.</p>';
 }
 $('list').onclick=v=>{const {e,d}=v.target.dataset,r=data.find(x=>x.id===(e||d));if(!r)return;
  if(d){if(confirm('Delete '+r.what+'?')){change(r,{x:1});store();render();pending()}return}
