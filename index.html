@@ -21,20 +21,20 @@ button{font-weight:600}.go{background:var(--acc);border-color:var(--acc);color:v
 <div id="status" role="status"></div>
 <h2 id="formTitle">Add entry</h2>
 <div class="row">
-<select id="type"><option value="buy">Purchase</option><option value="trip">Car trip / petrol</option></select>
+<select id="type"><option value="buy">Purchase</option><option value="trip">Car trip / petrol</option><option value="recd">Payment received</option></select>
 <input id="date" type="date" aria-label="Date">
 <input id="what" class="wide">
 <input id="km" type="number" inputmode="decimal" placeholder="Kilometres">
 <input id="rate" type="number" inputmode="decimal" placeholder="₹ per km (optional)">
 <input id="amt" type="number" inputmode="decimal" placeholder="Amount ₹">
-<select id="pay"><option>UPI</option><option>Cash</option><option>Card</option></select>
+<select id="pay"><option>UPI</option><option>Cash</option><option>Card</option><option>Not noted</option></select>
 <button id="save" class="go wide">Save entry</button></div>
 <h2>Dashboard</h2>
 <div class="row"><select id="view"><option value="m">Monthly</option><option value="y">Yearly</option></select>
 <input id="month" type="month"><select id="year" hidden></select></div>
 <div class="sum"><span id="label"></span><b id="total"></b><span id="split"></span><span id="due" class="due" style="display:block"></span></div>
 <div id="chart"></div><div id="list"></div>
-<div class="row" style="margin-top:12px"><button id="export">Download CSV</button><button id="paid">Mark shown as reimbursed</button></div>
+<div class="row" style="margin-top:12px"><button id="export">Download CSV</button></div>
 <details><summary>Settings and past data</summary>
 <p>GitHub details for your private data repository. The token stays on this phone.</p>
 <div class="row"><input id="owner" placeholder="GitHub username" autocapitalize="off"><input id="repo" placeholder="Data repo name" autocapitalize="off">

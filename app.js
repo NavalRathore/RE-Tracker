@@ -11,7 +11,7 @@ const pending=()=>status(data.some(e=>e.p)?data.filter(e=>e.p).length+' change(s
 const change=(e,o)=>Object.assign(e,o,{u:Date.now(),p:1});
 
 function form(){const t=$('type').value==='trip';$('km').hidden=$('rate').hidden=!t;
- $('what').placeholder=t?'From – to, purpose':'What did you buy?'}
+ $('what').placeholder=t?'From – to, purpose':$('type').value==='recd'?'Received from':'What did you buy?'}
 function reset(){editing=null;['what','amt','km'].forEach(i=>$(i).value='');$('date').value=today();$('formTitle').textContent='Add entry';form()}
 function render(){
  const all=data.filter(e=>!e.x),m=$('view').value==='m';
@@ -20,14 +20,14 @@ function render(){
  $('month').hidden=!m;$('year').hidden=m;
  const key=m?$('month').value:$('year').value;
  shown=all.filter(e=>e.date.startsWith(key)).sort((a,b)=>b.date.localeCompare(a.date));
- const sum=a=>a.reduce((s,e)=>s+e.amt,0),trips=shown.filter(e=>e.type==='trip');
+ const sum=a=>a.reduce((s,e)=>s+(e.type==='recd'?0:e.amt),0),got=a=>a.reduce((s,e)=>s+(e.type==='recd'?e.amt:0),0),trips=shown.filter(e=>e.type==='trip');
  $('label').textContent='Spent in '+key;$('total').textContent=rs(sum(shown));
  $('split').textContent=`Purchases ${rs(sum(shown)-sum(trips))}, travel ${rs(sum(trips))} (${trips.reduce((s,e)=>s+(e.km||0),0)} km)`;
- $('due').textContent='Not yet reimbursed, all time: '+rs(sum(all.filter(e=>!e.paid)));
+ $('due').textContent=`Received in period ${rs(got(shown))}. Company owes you (all time): ${rs(sum(all)-got(all))}`;
  let c='';if(!m){const t=[...Array(12)].map((_,i)=>sum(shown.filter(e=>+e.date.slice(5,7)===i+1))),max=Math.max(1,...t);
   c=t.map((v,i)=>`<p style="margin:8px 0">${new Date(2000,i).toLocaleString('en',{month:'short'})} ${rs(v)}<span class="bar" style="display:block;width:${v/max*100}%"></span></p>`).join('')}
  $('chart').innerHTML=c;
- $('list').innerHTML=shown.map(e=>`<div class="item"><div>${esc(e.what)}<small>${e.date}, ${esc(e.pay)}${e.km?', '+e.km+' km':''}${e.paid?', reimbursed':''}</small></div><div><b>${rs(e.amt)}</b><br><button class="sm" data-e="${e.id}">Edit</button> <button class="sm" data-d="${e.id}">Delete</button></div></div>`).join('')||'<p>No entries for this period. Add one above with its purchase date.</p>';
+ $('list').innerHTML=shown.map(e=>`<div class="item"><div>${esc(e.what)}<small>${e.date}, ${esc(e.pay)}${e.km?', '+e.km+' km':''}${e.type==='recd'?', received':''}</small></div><div><b>${rs(e.amt)}</b><br><button class="sm" data-e="${e.id}">Edit</button> <button class="sm" data-d="${e.id}">Delete</button></div></div>`).join('')||'<p>No entries for this period. Add one above with its purchase date.</p>';
 }
 $('list').onclick=v=>{const {e,d}=v.target.dataset,r=data.find(x=>x.id===(e||d));if(!r)return;
  if(d){if(confirm('Delete '+r.what+'?')){change(r,{x:1});store();render();pending()}return}
@@ -39,7 +39,6 @@ $('save').onclick=()=>{const amt=+$('amt').value,what=$('what').value.trim();
  let r=data.find(x=>x.id===editing);if(!r){r={id:uid(),paid:false};data.push(r)}
  change(r,{type:$('type').value,date:$('date').value,what,amt,pay:$('pay').value,km:$('type').value==='trip'?+$('km').value||0:0});
  store();$('month').value=r.date.slice(0,7);reset();render();pending()};
-$('paid').onclick=()=>{if(confirm('Mark all shown entries as reimbursed?')){shown.forEach(e=>e.paid||change(e,{paid:true}));store();render();pending()}};
 
 $('sync').onclick=async()=>{
  if(!cfg.token){document.querySelector('details').open=true;return status('Add your GitHub settings first.')}
@@ -69,7 +68,7 @@ $('file').onchange=async v=>{const f=v.target.files[0];if(!f)return;let n=0,bad=
  for(const r of csv(await f.text()).slice(1)){if(r.every(x=>!x.trim()))continue;
   const [d='',type='',what='',a='',pay='',km='',paid='']=r,date=iso(d),amt=+a.replace(/[₹,\s]/g,'');
   if(!date||!(amt>0)){bad++;continue}
-  const e={type:/trip|petrol/i.test(type)?'trip':'buy',date,what:what.trim(),amt,pay:pay.trim()||'Cash',km:+km||0};
+  const e={type:/receiv|recd/i.test(type)?'recd':/trip|petrol/i.test(type)?'trip':'buy',date,what:what.trim(),amt,pay:pay.trim()||'Cash',km:+km||0};
   if(data.some(x=>!x.x&&x.date===date&&x.amt===amt&&x.what===e.what)){bad++;continue}
   data.push(change({id:uid()},{...e,paid:/^(yes|true|y)$/i.test(paid.trim())}));n++}
  store();render();status(`Imported ${n}, skipped ${bad}. Tap Update.`);v.target.value=''};
