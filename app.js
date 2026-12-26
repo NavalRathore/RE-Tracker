@@ -78,4 +78,5 @@ $('export').onclick=()=>{const q=s=>{const n=typeof s==='number';s=String(s);if(
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+t],{type:'text/csv'}));a.download='expenses.csv';a.click()};
 $('type').onchange=form;['view','month','year'].forEach(i=>$(i).onchange=render);
 ['owner','repo','token'].forEach(i=>$(i).value=cfg[i]||'');$('rate').value=localStorage.getItem('rate')||'';
+
 $('month').value=today().slice(0,7);reset();render();pending();
