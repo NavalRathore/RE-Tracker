@@ -66,14 +66,15 @@ const csv=t=>{const out=[[]];let f='',q=false;for(let i=0;i<t.length;i++){const 
 const iso=s=>{s=s.trim();const m=s.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);if(m)s=`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;return /^\d{4}-\d\d-\d\d$/.test(s)?s:null};
 $('file').onchange=async v=>{const f=v.target.files[0];if(!f)return;let n=0,bad=0;
  for(const r of csv(await f.text()).slice(1)){if(r.every(x=>!x.trim()))continue;
-  const [d='',type='',what='',a='',pay='',km='',paid='']=r,date=iso(d),amt=+a.replace(/[₹,\s]/g,'');
+  const [d='',type='',what='',a='',pay='',km='',paid='']=r,date=iso(d),raw=+a.replace(/[₹,\s]/g,''),amt=Math.abs(raw);
   if(!date||!(amt>0)){bad++;continue}
-  const e={type:/receiv|recd/i.test(type)?'recd':/trip|petrol/i.test(type)?'trip':'buy',date,what:what.trim(),amt,pay:pay.trim()||'Cash',km:+km||0};
-  if(data.some(x=>!x.x&&x.date===date&&x.amt===amt&&x.what===e.what)){bad++;continue}
+  const e={type:raw<0||/receiv|recd/i.test(type)?'recd':/trip|petrol/i.test(type)?'trip':'buy',date,what:what.trim(),amt,pay:pay.trim()||'Cash',km:+km||0};
+  const old=data.find(x=>!x.x&&x.date===date&&x.amt===amt&&x.what===e.what);
+  if(old){if(e.type==='recd'&&old.type!=='recd'){change(old,{type:'recd',km:0});n++}else bad++;continue}
   data.push(change({id:uid()},{...e,paid:/^(yes|true|y)$/i.test(paid.trim())}));n++}
  store();render();status(`Imported ${n}, skipped ${bad}. Tap Update.`);v.target.value=''};
-$('export').onclick=()=>{const q=s=>{s=String(s);if(/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
- const t=['date,type,description,amount,payment,km,reimbursed',...shown.map(e=>[e.date,e.type,e.what,e.amt,e.pay,e.km,e.paid?'yes':'no'].map(q).join(','))].join('\n');
+$('export').onclick=()=>{const q=s=>{const n=typeof s==='number';s=String(s);if(!n&&/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
+ const t=['date,type,description,amount,payment,km,reimbursed',...shown.map(e=>[e.date,e.type,e.what,e.type==='recd'?-e.amt:e.amt,e.pay,e.km,e.paid?'yes':'no'].map(q).join(','))].join('\n');
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+t],{type:'text/csv'}));a.download='expenses.csv';a.click()};
 $('type').onchange=form;['view','month','year'].forEach(i=>$(i).onchange=render);
 ['owner','repo','token'].forEach(i=>$(i).value=cfg[i]||'');$('rate').value=localStorage.getItem('rate')||'';
