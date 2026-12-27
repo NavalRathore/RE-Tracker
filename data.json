@@ -761,5 +761,17 @@
   "km": 0,
   "paid": false,
   "u": 1798294345898
+ },
+ {
+  "id": "my4t6n2ilk7bp",
+  "paid": false,
+  "type": "buy",
+  "date": "2026-12-27",
+  "what": "Trial minus",
+  "amt": 200,
+  "pay": "UPI",
+  "km": 0,
+  "u": 1798313097626,
+  "x": 1
  }
 ]
